@@ -17,7 +17,7 @@ Put your website under construction with one switch. That's it.
 * One checkbox: on or off.
 * One text box: your message, in text or HTML. Leave it empty for a simple default.
 * Visitors see your page. Anyone who can edit posts sees the real site.
-* A toolbar reminder for administrators while it is on.
+* Switch it on or off from the toolbar with one click.
 * Search engines get a proper "503 temporarily unavailable" response.
 * The REST API, feeds and sitemaps are hidden too, so your content doesn't leak early.
 
@@ -27,7 +27,7 @@ No ads, no upsells, no tracking, no external requests, no premium version.
 
 1. Install and activate the plugin.
 2. Go to Settings > Under Construction.
-3. Tick the box and save.
+3. Tick the box and save, or use the switch in the toolbar.
 
 == Frequently Asked Questions ==
 
@@ -50,6 +50,13 @@ Inline styles work, such as `<h1 style="color:red">`. Script and style tags are 
 = Does it affect other plugins? =
 
 While it is on, the REST API is closed to visitors. Services that call your site through it, such as payment webhooks, will not get through until you switch it off.
+
+Developers can let requests through with the `instant_uc_is_blocked` filter:
+
+`add_filter( 'instant_uc_is_blocked', function ( $blocked ) {
+	$uri = isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : '';
+	return 0 === strpos( $uri, '/wp-json/my-plugin/webhook' ) ? false : $blocked;
+} );`
 
 = Should I use it on a site that is already live? =
 

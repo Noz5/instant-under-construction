@@ -19,7 +19,14 @@ defined( 'ABSPATH' ) || exit;
 
 // Anyone who can edit posts can still see and work on the real site.
 function instant_uc_is_blocked() {
-	return get_option( 'instant_uc_enabled' ) && ! current_user_can( 'edit_posts' );
+	$blocked = get_option( 'instant_uc_enabled' ) && ! current_user_can( 'edit_posts' );
+
+	/**
+	 * Filters whether the current request is blocked. Return false to let it through.
+	 *
+	 * @param bool $blocked Whether the request is blocked.
+	 */
+	return (bool) apply_filters( 'instant_uc_is_blocked', $blocked );
 }
 
 function instant_uc_default_content() {
@@ -145,6 +152,7 @@ function instant_uc_settings_page() {
 							<input type="checkbox" name="instant_uc_enabled" value="1" <?php checked( get_option( 'instant_uc_enabled' ) ); ?>>
 							<?php esc_html_e( 'Show the under construction page to visitors', 'instant-under-construction' ); ?>
 						</label>
+						<p class="description"><?php esc_html_e( 'Using a cache? Clear it after switching on or off.', 'instant-under-construction' ); ?></p>
 					</td>
 				</tr>
 				<tr>
@@ -170,16 +178,42 @@ function instant_uc_action_links( $links ) {
 	return $links;
 }
 
-// Reminder in the toolbar, so nobody forgets the site is hidden.
+// One-click switch in the toolbar, which also reminds you the site is hidden.
 add_action( 'admin_bar_menu', 'instant_uc_admin_bar', 100 );
 function instant_uc_admin_bar( $bar ) {
-	if ( get_option( 'instant_uc_enabled' ) && current_user_can( 'manage_options' ) ) {
-		$bar->add_node(
-			array(
-				'id'    => 'instant-uc',
-				'title' => esc_html__( 'Under Construction: On', 'instant-under-construction' ),
-				'href'  => instant_uc_settings_url(),
-			)
-		);
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
 	}
+
+	$enabled = (bool) get_option( 'instant_uc_enabled' );
+	$url     = admin_url( 'admin-post.php?action=instant_uc_switch&to=' . ( $enabled ? 'off' : 'on' ) );
+
+	$bar->add_node(
+		array(
+			'id'    => 'instant-uc',
+			'title' => $enabled
+				? esc_html__( 'Under Construction: On', 'instant-under-construction' )
+				: esc_html__( 'Under Construction: Off', 'instant-under-construction' ),
+			'href'  => wp_nonce_url( $url, 'instant_uc_switch' ),
+			'meta'  => array(
+				'title' => $enabled
+					? esc_attr__( 'Click to switch off', 'instant-under-construction' )
+					: esc_attr__( 'Click to switch on', 'instant-under-construction' ),
+			),
+		)
+	);
+}
+
+add_action( 'admin_post_instant_uc_switch', 'instant_uc_switch' );
+function instant_uc_switch() {
+	check_admin_referer( 'instant_uc_switch' );
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'instant-under-construction' ), 403 );
+	}
+
+	update_option( 'instant_uc_enabled', isset( $_GET['to'] ) && 'on' === $_GET['to'] );
+
+	$back = wp_get_referer();
+	wp_safe_redirect( $back ? $back : instant_uc_settings_url() );
+	exit;
 }
