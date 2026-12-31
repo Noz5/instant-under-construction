@@ -138,10 +138,42 @@ function instant_uc_settings_url() {
 	return admin_url( 'options-general.php?page=instant-under-construction' );
 }
 
+// Show a notice once, right after the page is switched on.
+add_action( 'update_option_instant_uc_enabled', 'instant_uc_queue_notice', 10, 2 );
+function instant_uc_queue_notice( $old, $new ) {
+	if ( $new && ! $old ) {
+		set_transient( 'instant_uc_notice', 1, MINUTE_IN_SECONDS );
+	}
+}
+
+// The very first save adds the option instead of updating it.
+add_action( 'add_option_instant_uc_enabled', 'instant_uc_queue_first_notice', 10, 2 );
+function instant_uc_queue_first_notice( $option, $value ) {
+	instant_uc_queue_notice( false, $value );
+}
+
+function instant_uc_show_notice() {
+	if ( ! get_transient( 'instant_uc_notice' ) ) {
+		return;
+	}
+	delete_transient( 'instant_uc_notice' );
+	?>
+	<div class="notice notice-warning is-dismissible">
+		<p><strong><?php esc_html_e( 'Your website is now under construction.', 'instant-under-construction' ); ?></strong></p>
+		<ul class="ul-disc">
+			<li><?php esc_html_e( 'Visitors see your under construction page. Only logged-in users who can edit posts see the real site.', 'instant-under-construction' ); ?></li>
+			<li><?php esc_html_e( 'Using a caching plugin? Clear its cache now so the change shows straight away.', 'instant-under-construction' ); ?></li>
+			<li><?php esc_html_e( 'To see what visitors see, open your site in a private window.', 'instant-under-construction' ); ?></li>
+		</ul>
+	</div>
+	<?php
+}
+
 function instant_uc_settings_page() {
 	?>
 	<div class="wrap">
 		<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
+		<?php instant_uc_show_notice(); ?>
 		<form method="post" action="options.php">
 			<?php settings_fields( 'instant_uc' ); ?>
 			<table class="form-table" role="presentation">
@@ -211,9 +243,11 @@ function instant_uc_switch() {
 		wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'instant-under-construction' ), 403 );
 	}
 
-	update_option( 'instant_uc_enabled', isset( $_GET['to'] ) && 'on' === $_GET['to'] );
+	$enable = isset( $_GET['to'] ) && 'on' === $_GET['to'];
+	update_option( 'instant_uc_enabled', $enable );
 
-	$back = wp_get_referer();
+	// Switching on goes to the settings page, where the notice is shown.
+	$back = $enable ? false : wp_get_referer();
 	wp_safe_redirect( $back ? $back : instant_uc_settings_url() );
 	exit;
 }

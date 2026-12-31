@@ -4,6 +4,7 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 function instant_uc_delete_options() {
 	delete_option( 'instant_uc_enabled' );
 	delete_option( 'instant_uc_content' );
+	delete_transient( 'instant_uc_notice' );
 }
 
 if ( is_multisite() ) {
