@@ -1,5 +1,5 @@
 === Instant Under Construction ===
-Contributors: noz5
+Contributors: hozaya
 Tags: coming soon, under construction, maintenance mode, launch page, lightweight
 Requires at least: 6.2
 Tested up to: 7.2
