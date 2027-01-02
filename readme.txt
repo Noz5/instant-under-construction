@@ -66,6 +66,11 @@ For short periods, yes. If it stays on for a long time, search engines may drop 
 
 It is kept. Your settings are removed only when you delete the plugin.
 
+== Screenshots ==
+
+1. The settings page: one checkbox and one text box.
+2. The default page visitors see.
+
 == Changelog ==
 
 = 1.0.0 =
