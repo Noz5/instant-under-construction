@@ -1,4 +1,4 @@
-=== Instant Under Construction ===
+=== OneSwitch Under Construction ===
 Contributors: hozaya
 Tags: coming soon, under construction, maintenance mode, launch page, lightweight
 Requires at least: 6.2
@@ -12,16 +12,20 @@ A clean, lightweight coming soon page you can switch on and off. No ads, no upse
 
 == Description ==
 
-Put your website under construction with one switch. That's it.
+Put your website under construction with one switch. That's the whole plugin.
 
-* One checkbox: on or off.
-* One text box: your message, in text or HTML. Leave it empty for a simple default.
+**What makes it different**
+
+* **One switch.** Turn it on or off from the toolbar with one click. No setup wizard, no templates, no page builder.
+* **Nothing to sell you.** No ads, no upsells, no premium version, no tracking and no external requests.
+* **Your content stays hidden.** It closes the REST API, feeds and sitemaps to visitors as well as your pages, so unfinished content doesn't leak early.
+* **Tiny.** One small PHP file does all the work. No JavaScript and no extra database tables.
+
+**How it works**
+
+* Write your message in text or HTML, or leave it empty for a simple default.
 * Visitors see your page. Anyone who can edit posts sees the real site.
-* Switch it on or off from the toolbar with one click.
 * Search engines get a proper "503 temporarily unavailable" response.
-* The REST API, feeds and sitemaps are hidden too, so your content doesn't leak early.
-
-No ads, no upsells, no tracking, no external requests, no premium version.
 
 == Installation ==
 
@@ -51,9 +55,9 @@ Inline styles work, such as `<h1 style="color:red">`. Script and style tags are 
 
 While it is on, the REST API is closed to visitors. Services that call your site through it, such as payment webhooks, will not get through until you switch it off.
 
-Developers can let requests through with the `instant_uc_is_blocked` filter:
+Developers can let requests through with the `oneswitch_uc_is_blocked` filter:
 
-`add_filter( 'instant_uc_is_blocked', function ( $blocked ) {
+`add_filter( 'oneswitch_uc_is_blocked', function ( $blocked ) {
 	$uri = isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : '';
 	return 0 === strpos( $uri, '/wp-json/my-plugin/webhook' ) ? false : $blocked;
 } );`
