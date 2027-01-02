@@ -1,7 +1,6 @@
 <?php
 /**
  * Plugin Name:       Instant Under Construction
- * Plugin URI:        https://www.oakmonts.com.au/instant-under-construction
  * Description:       A clean, lightweight coming soon page you can switch on and off. No ads, no upsells, no fluff.
  * Version:           1.0.0
  * Requires at least: 6.2
